@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DeyeMonitor.Core/DeyeMonitor.Core.csproj" />
+    <Project Path="src/DeyeMonitor.Desktop/DeyeMonitor.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DeyeMonitor.Specs/DeyeMonitor.Specs.csproj" />
+  </Folder>
+</Solution>

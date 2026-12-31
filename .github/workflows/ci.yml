@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }} # never interrupt a release
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build
+
+      # Specs of slices not yet implemented fail by design, so only the slices
+      # marked "done" in the AGENTS.md table are run.
+      - name: Test done slices
+        run: |
+          filter=$(awk -F'|' '$2 ~ /^ *[0-9]+ *$/ && $4 ~ /^ *done/ {
+            gsub(/ /, "", $2); printf "%sCategory=slice-%s", sep, $2; sep = "|" }' AGENTS.md)
+          if [ -z "$filter" ]; then
+            echo "::warning::No slice is marked done in AGENTS.md, so no specs were run."
+            exit 0
+          fi
+          echo "Filter: $filter"
+          dotnet test --no-build --filter "$filter"
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # create the tag and the release
+    env:
+      VERSION: 0.1.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Publish
+        run: |
+          dotnet publish src/DeyeMonitor.Desktop -r win-x64 -p:Version="$VERSION" -o dist/win
+          dotnet publish src/DeyeMonitor.Desktop -r linux-x64 -p:Version="$VERSION" -o dist/linux
+
+      # Only the app itself; tar keeps the Linux file executable.
+      - name: Pack
+        run: |
+          zip -j "dist/DeyeMonitor-$VERSION-win-x64.zip" dist/win/DeyeMonitor.exe
+          tar -czf "dist/DeyeMonitor-$VERSION-linux-x64.tar.gz" -C dist/linux DeyeMonitor
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" dist/*.zip dist/*.tar.gz \
+            --target "$GITHUB_SHA" --title "Deye Monitor $VERSION" --generate-notes
