@@ -1,6 +1,6 @@
 # Deye Monitor
 
-Small Windows desktop app that shows live data from a Deye SUN-30K-SG02HP3-EU-AM3
+Small desktop app for Windows and Linux that shows live data from a Deye SUN-30K-SG02HP3-EU-AM3
 inverter over Modbus TCP. One exe, runs locally, no server, no database.
 
 ## The rule: spec first
@@ -21,20 +21,23 @@ Behaviour is described in `tests/DeyeMonitor.Specs/Features` BEFORE it is implem
     dotnet build
     dotnet test                                      # everything
     dotnet test --filter "Category=slice-01"         # one slice
-    dotnet run --project src/DeyeMonitor.Desktop     # Windows only
-    dotnet publish src/DeyeMonitor.Desktop -o dist   # dist/DeyeMonitor.exe
+    dotnet run --project src/DeyeMonitor.Desktop
+    dotnet publish src/DeyeMonitor.Desktop -r win-x64 -o dist    # dist/DeyeMonitor.exe
+    dotnet publish src/DeyeMonitor.Desktop -r linux-x64 -o dist  # dist/DeyeMonitor
     dotnet run tools/probe.cs -- <ip> [port] [unit]  # read a real inverter
 
 ## Slices, in order
 
 | Slice | Feature | State |
 |---|---|---|
-| 01 | Read registers over Modbus TCP | specified |
-| 02 | Inverter values in real units | specified |
-| 03 | Monitoring that survives a bad network | specified |
-| 04 | Settings file | specified |
-| 05 | Dashboard texts | specified |
-| 06 | Window: bind DashboardView, settings dialog, start and stop monitoring | manual check, see docs/architecture.md |
+| 01 | Read registers over Modbus TCP | done |
+| 02 | Inverter values in real units | done |
+| 03 | Monitoring that survives a bad network | done |
+| 04 | Settings file | done |
+| 05 | Dashboard texts | done |
+| 06 | Window: bind DashboardView, settings dialog, start and stop monitoring | implemented; manual check open, see docs/architecture.md |
+| 07 | Power bars from 0 to rated power | specified |
+| 08 | Simulated inverter, `--simulate` | specified |
 
 States: specified -> done. Update the state in the implementing commit.
 Specs of later slices fail with `NotImplementedException("slice-0N")`; that is expected.

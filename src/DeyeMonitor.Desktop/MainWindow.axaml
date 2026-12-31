@@ -1,0 +1,37 @@
+<Window x:Class="DeyeMonitor.Desktop.MainWindow"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dashboard="using:DeyeMonitor.Core.Dashboard"
+        x:DataType="dashboard:DashboardView"
+        Title="Deye Monitor" Width="480" Height="360"
+        WindowStartupLocation="CenterScreen">
+  <Window.Styles>
+    <Style Selector="Grid.values TextBlock">
+      <Setter Property="FontSize" Value="22" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Grid.stale">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+  </Window.Styles>
+  <DockPanel Margin="20">
+    <DockPanel DockPanel.Dock="Bottom">
+      <Button DockPanel.Dock="Right" Content="Settings" Click="OnSettingsClick" />
+      <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+        <TextBlock x:Name="LastRead" Opacity="0.7" />
+      </StackPanel>
+    </DockPanel>
+    <Grid Classes="values" Classes.stale="{Binding IsStale}"
+          ColumnDefinitions="110,*" RowDefinitions="*,*,*,*">
+      <TextBlock Grid.Row="0" Text="Solar" />
+      <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Solar}" />
+      <TextBlock Grid.Row="1" Text="Battery" />
+      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Battery}" />
+      <TextBlock Grid.Row="2" Text="Grid" />
+      <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Grid}" />
+      <TextBlock Grid.Row="3" Text="Load" />
+      <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Load}" />
+    </Grid>
+  </DockPanel>
+</Window>

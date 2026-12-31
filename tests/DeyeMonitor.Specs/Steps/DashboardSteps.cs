@@ -11,6 +11,7 @@ public sealed class DashboardSteps
 {
     private InverterSnapshot? _snapshot;
     private DashboardView? _view;
+    private PowerBars? _bars;
 
     [Given("no reading")]
     public void GivenNoReading() => _snapshot = null;
@@ -52,6 +53,27 @@ public sealed class DashboardSteps
 
     [Then("the values are not marked as stale")]
     public void ThenNotStale() => Assert.False(_view!.IsStale);
+
+    [When("the bars are shown for an inverter rated {int} W")]
+    public void WhenBarsShown(int ratedPowerW) => _bars = PowerBars.From(_snapshot, ratedPowerW);
+
+    [When("the bars are shown for an unknown inverter")]
+    public void WhenBarsShownForUnknown() => _bars = PowerBars.From(_snapshot, null);
+
+    [Then("the solar bar is {int} percent full")]
+    public void ThenSolarBar(int expected) => Assert.Equal(expected, _bars!.Solar, 1);
+
+    [Then("the battery bar is {int} percent full")]
+    public void ThenBatteryBar(int expected) => Assert.Equal(expected, _bars!.Battery, 1);
+
+    [Then("the grid bar is {int} percent full")]
+    public void ThenGridBar(int expected) => Assert.Equal(expected, _bars!.Grid, 1);
+
+    [Then("the load bar is {int} percent full")]
+    public void ThenLoadBar(int expected) => Assert.Equal(expected, _bars!.Load, 1);
+
+    [Then("the bars end at {string}")]
+    public void ThenBarsEnd(string expected) => Assert.Equal(expected, _bars!.Max);
 
     private void Show(string status, string? error)
         => _view = DashboardView.From(Enum.Parse<ConnectionStatus>(status), _snapshot, error);

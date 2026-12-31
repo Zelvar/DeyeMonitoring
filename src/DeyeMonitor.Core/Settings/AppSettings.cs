@@ -13,5 +13,23 @@ public sealed record AppSettings
     public decimal EnergyScale { get; init; } = 1m;
 
     /// <summary>Returns the names of invalid settings; empty when all are valid.</summary>
-    public IReadOnlyList<string> Validate() => throw new NotImplementedException("slice-04");
+    public IReadOnlyList<string> Validate()
+    {
+        var invalid = new List<string>();
+        Require(!string.IsNullOrWhiteSpace(Host), nameof(Host));
+        Require(Port is >= 1 and <= 65535, nameof(Port));
+        Require(UnitId is >= 1 and <= 247, nameof(UnitId));
+        Require(PollSeconds >= 1, nameof(PollSeconds));
+        Require(TimeoutSeconds >= 1, nameof(TimeoutSeconds));
+        Require(EnergyScale > 0, nameof(EnergyScale));
+        return invalid;
+
+        void Require(bool valid, string name)
+        {
+            if (!valid)
+            {
+                invalid.Add(name);
+            }
+        }
+    }
 }

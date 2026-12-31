@@ -1,6 +1,6 @@
 # Architecture
 
-    Desktop (WPF)  ->  Core
+    Desktop (Avalonia)  ->  Core
     Specs          ->  Core  ->  Modbus TCP  ->  FakeInverter (in the test process)
 
 Core, from the outside in:
@@ -17,11 +17,11 @@ Specs drive the real code over a real local socket. The only fake is the inverte
 
 ## Decisions
 
-- **WPF on .NET 10.** Windows only, part of the SDK, no UI packages, fits in one exe.
+- **Avalonia on .NET 10.** One codebase for Windows and Linux, XAML close to WPF, fits in one file. Costs two NuGet packages; WPF runs on Windows only.
 - **Own Modbus client.** One function is needed, about 100 lines. A library would add packages to the exe and bring write functions along.
 - **One connection, one request at a time.** Loggers and gateways handle few clients. After any failure the connection is dropped and reopened.
 - **Errors become state.** The monitor never throws at the window.
-- **Settings in `%LOCALAPPDATA%\DeyeMonitor\settings.json`.** The exe can then live in any folder, including read-only ones.
+- **Settings in `%LOCALAPPDATA%\DeyeMonitor\settings.json`, on Linux `~/.local/share/DeyeMonitor/settings.json`.** The exe can then live in any folder, including read-only ones.
 
 ## Slice 06: the window
 
@@ -31,7 +31,7 @@ No BDD here, because XAML automation costs more than it finds. Everything that d
 - opens the settings dialog when `Validate()` reports anything, for example on first start
 - runs `RunAsync` in the background, moves `Updated` to the UI thread, cancels on close
 
-Check by hand: first start, live values against the inverter display, network cable out and in, close while polling, published exe on a PC without .NET.
+Check by hand: first start, live values against the inverter display, network cable out and in, close while polling, published file on a PC without .NET. On both Windows and Linux.
 
 ## How to extend
 
